@@ -92,6 +92,14 @@ export function metaphone(word) {
     return out;
 }
 
+/** Spelling normalized by sound (QUICK→kwik, ZEPHYRA→sefira, STARBOOKS→starbuks), used to confirm sound-alikes. */
+export function soundSpelling(s) {
+    return String(s ?? '').toLowerCase().replace(/[0-9]/g, (d) => DIGITS[d]).replace(/[^a-z]/g, '')
+        .replace(/ph/g, 'f').replace(/qu/g, 'kw').replace(/q/g, 'k').replace(/ck/g, 'k')
+        .replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/x/g, 'ks').replace(/z/g, 's')
+        .replace(/ee|ea|ie/g, 'i').replace(/oo/g, 'u').replace(/y/g, 'i').replace(/(.)+/g, '$1');
+}
+
 // ---------- string distances ----------
 export function levenshtein(a, b) {
     if (a === b) return 0;
@@ -145,6 +153,7 @@ export function features(mark) {
         core,
         squash,
         phon: metaphone(squash),
+        sound: soundSpelling(squash),
         tokPhon: core.map(metaphone),
         distinctive: core.filter((w) => w.length >= 4 && !GENERIC.has(w)),
     };
@@ -170,7 +179,12 @@ export function markScore(W, C) {
     const hit = (s, r) => { if (s > best) { best = s; reason = r; } };
     const wl = W.squash.length;
 
-    if (W.phon.length >= 2 && W.phon === C.phon) hit(92, 'Sounds the same');
+    // Metaphone alone is coarse for short words (TRINI/DORNO both "TRN"), so confirm with the sound-spelling.
+    const soundJw = jaroWinkler(W.sound, C.sound);
+    if (W.phon.length >= 2 && W.phon === C.phon) {
+        if (W.sound === C.sound) hit(92, 'Sounds the same');
+        else if (soundJw >= 0.8) hit(84, 'Sounds similar');
+    }
 
     const d = levenshtein(W.squash, C.squash);
     if (wl >= 4 && d === 1) hit(90, 'One letter different');
@@ -188,7 +202,7 @@ export function markScore(W, C) {
     if (wl >= 4 && lenRatio >= 0.7 && jw >= 0.9) hit(Math.round(60 + (jw - 0.9) * 300), 'Very similar spelling');
     if (W.phon.length >= 3 && C.phon.length >= 3) {
         const pj = jaroWinkler(W.phon, C.phon);
-        if (pj >= 0.93 && lenRatio >= 0.7) hit(Math.round(66 + (pj - 0.93) * 200), 'Sounds similar');
+        if (pj >= 0.93 && lenRatio >= 0.7 && soundJw >= 0.8) hit(Math.round(66 + (pj - 0.93) * 200), 'Sounds similar');
     }
 
     // Shared distinctive word ("ZEPHYRA" in "ZEPHYRA SKIN LAB")
