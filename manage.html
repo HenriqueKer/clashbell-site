@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage your watch · Clashbell</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0f1222">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page"><div style="width:100%;max-width:720px">
+ <div style="margin-bottom:22px"><a class="brand" href="./"><img src="favicon.svg" alt="">Clashbell</a></div>
+ <div class="formcard">
+  <h1 class="serif" style="font-size:40px;margin:0 0 6px">Your watch</h1>
+  <p class="hint" id="who" style="font-size:14.5px;margin:0 0 20px">Loading…</p>
+  <a class="btn coral" id="pay" href="#" style="display:none;width:100%;margin:0 0 22px">Subscribe</a>
+  <form id="f" hidden>
+   <div class="fld"><label for="marks">Marks to watch <span class="hint" id="lim">one per line</span></label><textarea id="marks" rows="4" required></textarea></div>
+   <div><span class="lbl">Classes <span class="hint">empty = every class</span></span><div class="classes" id="cls"></div></div>
+   <div class="two">
+    <div class="fld"><label for="sens">Sensitivity</label>
+     <select id="sens"><option value="high">High: more alerts, catches distant look-alikes</option><option value="normal">Normal (recommended)</option><option value="low">Low: only very close matches</option></select></div>
+    <div class="fld"><label for="plan">Plan</label>
+     <select id="plan"><option value="starter">Starter · $9/mo · 1 mark</option><option value="pro">Pro · $19/mo · 5 marks</option><option value="agency">Agency · $49/mo · 25 marks</option></select></div>
+   </div>
+   <div class="fld"><label for="own">Your company names <span class="hint">comma-separated. We skip filings by these owners.</span></label><input id="own"></div>
+   <button class="btn" type="submit"><span class="spin"></span>Save changes</button>
+   <p class="msg" id="msg"></p>
+  </form>
+ </div>
+ <p style="text-align:center;font-size:14px;margin-top:18px"><a href="./">← Back to Clashbell</a> · <a id="unsub" href="unsubscribe.html">Unsubscribe</a></p>
+</div></main>
+<script src="config.js"></script>
+<script type="module">
+import { classChips } from './js/classes.js';
+const $ = (s) => document.querySelector(s);
+const t = new URLSearchParams(location.search).get('t');
+const H = { apikey: CONFIG.anonKey, authorization: `Bearer ${CONFIG.anonKey}`, 'content-type': 'application/json' };
+const rpc = (fn, body) => fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(body) });
+const LIMIT = { starter: 1, pro: 5, agency: 25 };
+const PRICE = { starter: 9, pro: 19, agency: 49 };
+const say = (text, ok) => { $('#msg').textContent = text; $('#msg').style.color = ok ? 'var(--green)' : 'var(--red)'; };
+const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+$('#unsub').href = `unsubscribe.html?t=${encodeURIComponent(t ?? '')}`;
+(async () => {
+  if (!t) { $('#who').textContent = 'Invalid link. Use the "Edit marks" link from any Clashbell e-mail.'; return; }
+  try {
+    const p = (await (await rpc('tm_get', { p_token: t })).json())?.[0];
+    if (!p) { $('#who').textContent = 'Watch not found.'; return; }
+    const st = { trial: `free trial until ${day(p.trial_ends_at)}`, active: `active${p.paid_until ? `, renews ${day(p.paid_until)}` : ''}`, past_due: 'payment pending', expired: 'paused (trial ended)', canceled: 'unsubscribed' }[p.status] ?? p.status;
+    $('#who').textContent = `${p.email} · ${p.plan[0].toUpperCase() + p.plan.slice(1)} plan · ${st}`;
+    if (p.checkout_url && !['active', 'canceled'].includes(p.status)) {
+      const pay = $('#pay'); pay.href = p.checkout_url; pay.style.display = 'flex';
+      pay.textContent = `${p.status === 'trial' ? 'Subscribe now' : 'Reactivate'} · $${PRICE[p.plan]}/month`;
+    }
+    const first = p.marks[0] ?? {};
+    $('#marks').value = p.marks.map((m) => m.mark).join('\n');
+    $('#cls').innerHTML = classChips((first.classes ?? []).map(Number));
+    $('#sens').value = first.sensitivity ?? 'normal';
+    $('#plan').value = p.plan;
+    $('#plan').disabled = p.status === 'active';
+    $('#own').value = (p.owner_names ?? []).join(', ');
+    $('#lim').textContent = `one per line · up to ${LIMIT[p.plan]} on your plan`;
+    $('#f').hidden = false;
+  } catch { $('#who').textContent = "Couldn't load. Please try again in a moment."; }
+})();
+$('#f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const plan = $('#plan').value;
+  const classes = [...document.querySelectorAll('#cls input:checked')].map((i) => Number(i.value));
+  const marks = [...new Set($('#marks').value.split(/\n|,|;/).map((s) => s.trim().toUpperCase()).filter(Boolean))];
+  if (!marks.length) return say('Add at least one mark.');
+  if (marks.length > LIMIT[plan]) return say(`Your plan watches up to ${LIMIT[plan]} mark${LIMIT[plan] > 1 ? 's' : ''}.`);
+  btn.disabled = true; btn.classList.add('loading'); $('#msg').textContent = '';
+  try {
+    const r = await rpc('tm_update', { p_token: t, p_marks: marks.map((m) => ({ mark: m, classes, sensitivity: $('#sens').value })),
+      p_owner_names: $('#own').value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10), p_plan: plan });
+    r.ok && await r.json() ? say('✓ Saved. Applies from the next scan.', true) : say("Couldn't save. Check your marks (up to 80 characters each).");
+  } catch { say('No connection. Try again.'); }
+  btn.disabled = false; btn.classList.remove('loading');
+});
+</script>
+</body></html>

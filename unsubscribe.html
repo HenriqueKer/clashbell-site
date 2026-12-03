@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unsubscribe · Clashbell</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0f1222">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page"><div style="width:100%;max-width:560px">
+ <div style="margin-bottom:22px"><a class="brand" href="./"><img src="favicon.svg" alt="">Clashbell</a></div>
+ <div class="formcard" style="text-align:center">
+  <h1 class="serif" style="font-size:40px;margin:0 0 10px" id="h">Stop your watch?</h1>
+  <p class="sub" id="p" style="margin:0 auto 22px">You'll stop receiving alerts. If you have a paid subscription, it is cancelled at the end of the current billing period, so you won't be charged again.</p>
+  <button class="btn coral" id="go"><span class="spin"></span>Yes, unsubscribe</button>
+  <p class="msg" id="msg"></p>
+  <p style="font-size:14px;margin:14px 0 0"><a id="keep" href="./">No, keep watching</a></p>
+ </div>
+</div></main>
+<script src="config.js"></script>
+<script>
+const t = new URLSearchParams(location.search).get('t');
+const H = { apikey: CONFIG.anonKey, authorization: `Bearer ${CONFIG.anonKey}`, 'content-type': 'application/json' };
+const go = document.getElementById('go'), msg = document.getElementById('msg');
+if (t) document.getElementById('keep').href = `manage.html?t=${encodeURIComponent(t)}`;
+go.addEventListener('click', async () => {
+  if (!t) { msg.textContent = 'Invalid link. Use the link from any Clashbell e-mail.'; msg.style.color = 'var(--red)'; return; }
+  go.disabled = true; go.classList.add('loading');
+  try {
+    const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/tm_unsubscribe`, { method: 'POST', headers: H, body: JSON.stringify({ p_token: t }) });
+    if (r.ok && await r.json()) {
+      document.getElementById('h').textContent = "You're unsubscribed.";
+      document.getElementById('p').textContent = "No more alerts. Changed your mind? Just reply to any of our e-mails and we'll switch your watch back on.";
+      go.remove(); document.getElementById('keep').textContent = '← Back to Clashbell'; document.getElementById('keep').href = './';
+    } else { msg.textContent = 'Watch not found.'; msg.style.color = 'var(--red)'; }
+  } catch { msg.textContent = 'No connection. Try again.'; msg.style.color = 'var(--red)'; }
+  go.disabled = false; go.classList.remove('loading');
+});
+</script>
+</body></html>

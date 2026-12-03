@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clashbell: daily USPTO trademark watch for small brands, from $9/mo</title>
+<meta name="description" content="Clashbell checks every new USPTO trademark application each business day and emails you when one looks or sounds like your brand, while you still have time to oppose it. 14-day free trial.">
+<meta name="theme-color" content="#0f1222">
+<meta name="robots" content="noindex"><!-- PRE-LAUNCH: remove this line when going live -->
+<meta property="og:title" content="Clashbell: know when someone files a trademark like yours">
+<meta property="og:description" content="Daily USPTO trademark watch for small brands. Sounds-alike, look-alike and copycat filings, with opposition deadlines. From $9/month.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Clashbell","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Daily USPTO trademark watch service for small brands.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"9","highPrice":"49"}}</script>
+</head>
+<body>
+<header class="nav" id="nav"><div class="wrap">
+ <a class="brand" href="./"><img src="favicon.svg" alt="">Clashbell</a>
+ <nav><a href="#check">Free check</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+ <a class="btn sm" href="#start">Start free trial</a>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+ <div>
+  <span class="eyebrow"><span class="dot"></span>Scanning USPTO filings every business day</span>
+  <h1 class="serif">Someone just filed a trademark <em class="hl">like yours.</em></h1>
+  <p class="lead">Clashbell checks every new US trademark application and emails you when one looks or sounds like your brand. You hear about it while there's still time to oppose it.</p>
+  <div class="cta-row">
+   <a class="btn coral" href="#check">Run a free check →</a>
+   <a class="btn ghost" href="#start">Start 14-day free trial</a>
+  </div>
+  <div class="trust"><span>No card for the trial</span><span>From $9/month</span><span>Cancel anytime</span></div>
+ </div>
+ <div class="feed" aria-hidden="true">
+  <div class="feed-head"><span><b>Today's new filings</b> · USPTO</span><span>Watching: <b>LUMORA</b></span></div>
+  <div class="feed-fade t"></div>
+  <div class="feed-list" id="feedList"></div>
+  <div class="feed-fade b"></div>
+  <div class="watching"><span class="bell">🔔</span><span><b>2 possible clashes</b><br><span style="color:var(--mut)">e-mail sent 7:02 AM</span></span></div>
+  <div class="illus">Illustrative example</div>
+ </div>
+</div></section>
+
+<section id="check" style="padding-top:40px"><div class="wrap">
+ <div class="center rv">
+  <p class="kicker">Free check · no sign-up</p>
+  <h2 class="serif">Has anyone filed something like your brand lately?</h2>
+  <p class="sub">We search every application filed or published at the USPTO in the last 35 days for marks that look or sound like yours.</p>
+ </div>
+ <div class="check rv">
+  <form id="checkForm">
+   <input id="cMark" placeholder="Your brand name, e.g. LUMORA" maxlength="80" required autocomplete="off">
+   <select id="cClass"><option value="">Any class</option></select>
+   <button class="btn coral" type="submit"><span class="spin"></span>Check now</button>
+  </form>
+  <div class="check-meta" id="checkMeta">Covers new applications and Official Gazette publications. Word marks only.</div>
+  <div class="results" id="results"></div>
+ </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+ <div class="rv"><p class="kicker">How it works</p>
+ <h2 class="serif">A watch service without the law-firm price</h2>
+ <p class="sub">Copycats rarely announce themselves. Their filings do, quietly, in the USPTO's daily data. We read all of it, so you don't have to.</p></div>
+ <div class="grid3">
+  <div class="card rv"><div class="n">1</div><h3>Tell us your marks</h3><p>Add your brand names and, if you like, the classes you sell in. Add your company name too, so we skip your own filings.</p></div>
+  <div class="card rv"><div class="n">2</div><h3>We scan every filing</h3><p>Each business day we compare every new application against your marks: identical words, sound-alikes (KWIK/QUICK), one-letter tweaks, and marks that contain yours.</p></div>
+  <div class="card rv"><div class="n">3</div><h3>You get a short e-mail</h3><p>Only when something looks similar, with the owner, the classes, a similarity score, a link to the official record and the opposition deadline.</p></div>
+ </div>
+</div></section>
+
+<section class="dark"><div class="wrap split">
+ <div class="rv">
+  <p class="kicker">Why timing matters</p>
+  <h2 class="serif">The 30-day window most owners miss</h2>
+  <p class="sub">After an application is approved, the USPTO publishes it in the Official Gazette. From then, anyone who believes they'd be harmed has 30 days to oppose it or ask for more time. Miss that window and the mark can register. Challenging it later means a cancellation proceeding, which is usually slower and costlier.</p>
+  <div class="timeline">
+   <div class="tl"><b>Day 0: application filed</b><span>Clashbell flags it the next business day it shows up in USPTO data.</span></div>
+   <div class="tl"><b>Months later: published for opposition</b><span>We alert you again, with the exact deadline.</span></div>
+   <div class="tl"><b>+30 days: window closes</b><span>Without an opposition or extension, the mark moves on to registration.</span></div>
+  </div>
+ </div>
+ <div class="rv">
+  <div class="mail">
+   <div class="from"><b>Clashbell</b> &lt;alerts@clashbell.com&gt; · ⚠️ "LUMORRA" was published, opposition window open</div>
+   <div class="warn">⏳ Published Dec 1 · deadline to oppose: Dec 31 (29 days left)</div>
+   <div class="big">LUMORRA</div>
+   <span class="pill">High similarity · 92</span> <span style="font-size:13px;color:var(--ink2)">Sounds the same, vs. your mark <b>LUMORA</b></span>
+   <div class="row">Lumorra Home LLC, Austin, TX</div>
+   <div class="row">Class 11 (same class as yours) · Standard characters</div>
+   <div class="row" style="color:var(--mut)">LED lamps; string lights; lanterns</div>
+   <div style="margin-top:14px"><span class="btn sm" style="pointer-events:none">View the filing at USPTO →</span></div>
+  </div>
+  <p style="font-size:12px;color:#7c839c;margin-top:16px">Sample alert. Names are illustrative.</p>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <div class="rv"><p class="kicker">Compare</p><h2 class="serif">Daily, not monthly. Dollars, not hundreds.</h2></div>
+ <table class="compare rv">
+  <tr><th></th><th>Typical watch services</th><th>Clashbell</th></tr>
+  <tr><td>Price for one mark</td><td>About $175–$400 a year</td><td class="us">$9/month ($108/year)</td></tr>
+  <tr><td>How often you hear about new filings</td><td>Usually a monthly report</td><td class="us">Every business day</td></tr>
+  <tr><td>Opposition deadline countdown</td><td>Varies</td><td class="us">In every alert</td></tr>
+  <tr><td>Contract</td><td>Usually annual</td><td class="us">Monthly, cancel anytime</td></tr>
+ </table>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+ <div class="center rv"><p class="kicker">Pricing</p><h2 class="serif">Simple plans. 14 days free.</h2><p class="sub">No card needed to start. Prices in USD. Sales tax/VAT handled by Paddle, our merchant of record.</p></div>
+ <div class="plans">
+  <div class="plan rv"><h3>Starter</h3><div class="who">One brand, peace of mind</div><div class="price">$9<small>/month</small></div>
+   <ul><li>1 watched mark</li><li>Daily USPTO scan</li><li>Sound-alike &amp; look-alike matching</li><li>Opposition deadline alerts</li></ul>
+   <a class="btn ghost" href="#start" data-plan="starter">Start free trial</a></div>
+  <div class="plan pop rv"><span class="badge">Most popular</span><h3>Pro</h3><div class="who">Product lines &amp; sub-brands</div><div class="price">$19<small>/month</small></div>
+   <ul><li>Up to 5 watched marks</li><li>Everything in Starter</li><li>Class filters per mark</li><li>Sensitivity control</li></ul>
+   <a class="btn" href="#start" data-plan="pro">Start free trial</a></div>
+  <div class="plan rv"><h3>Agency</h3><div class="who">Attorneys, agencies, portfolios</div><div class="price">$49<small>/month</small></div>
+   <ul><li>Up to 25 watched marks</li><li>Everything in Pro</li><li>One digest for all your clients' marks</li><li>Priority support</li></ul>
+   <a class="btn ghost" href="#start" data-plan="agency">Start free trial</a></div>
+ </div>
+</div></section>
+
+<section id="start" style="padding-top:20px"><div class="wrap">
+ <div class="center rv"><p class="kicker">Start your watch</p><h2 class="serif">Your first alerts arrive tomorrow</h2><p class="sub">14 days free, no card. We'll e-mail you before the trial ends.</p></div>
+ <div class="formcard rv">
+  <form id="signup">
+   <div class="fld"><label for="sMarks">Marks to watch <span class="hint">one per line</span></label><textarea id="sMarks" rows="3" required placeholder="LUMORA&#10;LUMORA HOME"></textarea></div>
+   <div><span class="lbl">Classes you sell in <span class="hint">optional. Leave empty to watch every class.</span></span><div class="classes" id="sClasses"></div></div>
+   <div class="two">
+    <div class="fld"><label for="sEmail">E-mail</label><input id="sEmail" type="email" required autocomplete="email" placeholder="you@brand.com"></div>
+    <div class="fld"><label for="sName">Your name <span class="hint">optional</span></label><input id="sName" autocomplete="name"></div>
+   </div>
+   <div class="fld"><label for="sOwner">Your company name <span class="hint">optional. We'll skip your own filings.</span></label><input id="sOwner" placeholder="Lumora Home LLC"></div>
+   <div><span class="lbl">Plan after the trial</span>
+    <div class="planpick">
+     <label><input type="radio" name="plan" value="starter"><span><b>Starter</b>$9/mo · 1 mark</span></label>
+     <label><input type="radio" name="plan" value="pro" checked><span><b>Pro</b>$19/mo · 5 marks</span></label>
+     <label><input type="radio" name="plan" value="agency"><span><b>Agency</b>$49/mo · 25 marks</span></label>
+    </div></div>
+   <button class="btn coral" type="submit"><span class="spin"></span>Start my free watch</button>
+   <p class="msg" id="sMsg"></p>
+   <p class="hint" style="margin:0">By signing up you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. Clashbell is not a law firm and doesn't give legal advice.</p>
+  </form>
+  <div class="done" id="sDone" hidden><div class="big">🔔</div><h3 class="serif" style="font-size:34px;margin:8px 0">You're on watch.</h3><p class="sub" style="margin:0 auto">Your first scan runs with tomorrow's USPTO data. If anything similar turns up, it'll be in your inbox. Check your spam folder once, just in case.</p></div>
+ </div>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:820px">
+ <div class="center rv"><p class="kicker">FAQ</p><h2 class="serif">Questions</h2></div>
+ <details><summary>Is this legal advice?</summary><p>No. Clashbell is an automated monitoring tool, not a law firm. We tell you what was filed. Whether to act, and how, is a question for a trademark attorney.</p></details>
+ <details><summary>Where does the data come from?</summary><p>From the USPTO's official daily trademark application files, which include new applications and status changes such as publication for opposition. Each alert links to the official record.</p></details>
+ <details><summary>What counts as "similar"?</summary><p>Identical wording, marks that sound the same (KWIK vs QUICK), one- or two-letter variations, marks that contain yours (LUMORA LABS) and marks that share your distinctive word. Each alert gets a similarity score. You can make matching stricter or looser per mark.</p></details>
+ <details><summary>Do you watch logos and design marks?</summary><p>We compare the words in a mark. Purely figurative logos (no words) aren't covered yet.</p></details>
+ <details><summary>Do I need a registered trademark?</summary><p>No. Many customers watch names they've applied for, are about to file, or simply use. Knowing who files near you is useful either way.</p></details>
+ <details><summary>What about the EU and the UK?</summary><p>We cover the US (USPTO) today. EUIPO and UKIPO coverage is on the roadmap. Tell us if you need it.</p></details>
+ <details><summary>How do payment and cancellation work?</summary><p>Payment is handled by Paddle, our merchant of record, by card, PayPal and other local methods. Cancel anytime with the unsubscribe link in any e-mail. Billing stops and you keep alerts until the end of the paid month.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <div><a class="brand" href="./" style="font-size:16px"><img src="favicon.svg" alt="" style="width:22px;height:22px">Clashbell</a><div style="margin-top:8px">Trademark watch for small brands. Not a law firm. Data: USPTO.</div></div>
+ <div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="mailto:hello@clashbell.com">Contact</a></div>
+</div></footer>
+
+<script src="config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
