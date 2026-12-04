@@ -50,8 +50,8 @@
  </div>
  <div class="check rv">
   <form id="checkForm">
-   <input id="cMark" placeholder="Your brand name, e.g. LUMORA" maxlength="80" required autocomplete="off">
-   <select id="cClass"><option value="">Any class</option></select>
+   <input id="cMark" aria-label="Your brand name" placeholder="Your brand name, e.g. LUMORA" maxlength="80" required autocomplete="off">
+   <select id="cClass" aria-label="Class to rank results for (optional)"><option value="">Any class</option></select>
    <button class="btn coral" type="submit"><span class="spin"></span>Check now</button>
   </form>
   <div class="check-meta" id="checkMeta">Covers new applications and Official Gazette publications. Word marks only.</div>
@@ -127,7 +127,7 @@
  <div class="formcard rv">
   <form id="signup">
    <div class="fld"><label for="sMarks">Marks to watch <span class="hint">one per line</span></label><textarea id="sMarks" rows="3" required placeholder="LUMORA&#10;LUMORA HOME"></textarea></div>
-   <div><span class="lbl">Classes you sell in <span class="hint">optional. Leave empty to watch every class.</span></span><div class="classes" id="sClasses"></div></div>
+   <div><span class="lbl">Classes you sell in <span class="hint">optional. Leave empty to watch every class.</span></span><div class="classes" id="sClasses" role="group" tabindex="0" aria-label="Classes you sell in"></div></div>
    <div class="two">
     <div class="fld"><label for="sEmail">E-mail</label><input id="sEmail" type="email" required autocomplete="email" placeholder="you@brand.com"></div>
     <div class="fld"><label for="sName">Your name <span class="hint">optional</span></label><input id="sName" autocomplete="name"></div>
@@ -161,7 +161,7 @@
 
 <footer><div class="wrap">
  <div><a class="brand" href="./" style="font-size:16px"><img src="favicon.svg" alt="" style="width:22px;height:22px">Clashbell</a><div style="margin-top:8px">Trademark watch for small brands. Not a law firm. Data: USPTO.</div><div style="margin-top:12px"><a href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&amp;theme=light" width="105" alt="Launched on Fazier" loading="lazy"></a></div></div>
- <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademark-report/">Weekly report</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="mailto:hello@clashbell.com">Contact</a></div>
+ <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademark-report/">Weekly report</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="cancel.html">Cancel subscription</a><a href="accessibility.html">Accessibility</a><a href="mailto:hello@clashbell.com">Contact</a></div>
 </div></footer>
 <div class="wrap seo-links"><b>Trademark watch for:</b> <a href="/trademark-watch/etsy-sellers/">Etsy sellers</a> · <a href="/trademark-watch/shopify-brands/">Shopify brands</a> · <a href="/trademark-watch/amazon-sellers/">Amazon sellers</a> · <a href="/trademark-watch/clothing-brands/">clothing brands</a> · <a href="/trademark-watch/beauty-brands/">beauty brands</a> · <a href="/trademark-watch/software-and-apps/">software &amp; apps</a> · <a href="/trademark-watch/food-and-beverage-brands/">food &amp; beverage</a> · <a href="/trademark-watch/agencies-and-attorneys/">agencies</a></div>
 

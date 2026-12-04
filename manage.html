@@ -16,7 +16,7 @@
   <button class="btn ghost" id="payYear" type="button" style="display:none;width:100%;margin:0 0 22px">Pay yearly</button>
   <form id="f" hidden>
    <div class="fld"><label for="marks">Marks to watch <span class="hint" id="lim">one per line</span></label><textarea id="marks" rows="4" required></textarea></div>
-   <div><span class="lbl">Classes <span class="hint">empty = every class</span></span><div class="classes" id="cls"></div></div>
+   <div><span class="lbl">Classes <span class="hint">empty = every class</span></span><div class="classes" id="cls" role="group" tabindex="0" aria-label="Classes"></div></div>
    <div class="two">
     <div class="fld"><label for="sens">Sensitivity</label>
      <select id="sens"><option value="high">High: more alerts, catches distant look-alikes</option><option value="normal">Normal (recommended)</option><option value="low">Low: only very close matches</option></select></div>

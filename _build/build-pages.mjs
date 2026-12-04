@@ -86,7 +86,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <main>${body}</main>
 <footer><div class="wrap">
  <div><a class="brand" href="/" style="font-size:16px"><img src="/favicon.svg" alt="" style="width:22px;height:22px">Clashbell</a><div style="margin-top:8px">Trademark watch for small brands. Not a law firm. Data: USPTO.</div></div>
- <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademark-report/">Weekly report</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@clashbell.com">Contact</a></div>
+ <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademark-report/">Weekly report</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/cancel.html">Cancel subscription</a><a href="/accessibility.html">Accessibility</a><a href="mailto:hello@clashbell.com">Contact</a></div>
 </div></footer>
 </body></html>`;
 }
