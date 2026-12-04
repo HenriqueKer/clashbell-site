@@ -166,5 +166,19 @@
 
 <script src="config.js"></script>
 <script type="module" src="js/app.js"></script>
+<script>
+// Paddle Billing "default payment link": checkout e-mails send payers here with ?_ptxn=…; Paddle.js opens the overlay.
+(function () {
+  var c = window.CONFIG || {};
+  if (!/[?&]_ptxn=/.test(location.search) || !c.paddleToken) return;
+  var s = document.createElement('script');
+  s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+  s.onload = function () {
+    if (c.paddleEnv === 'sandbox') Paddle.Environment.set('sandbox');
+    Paddle.Initialize({ token: c.paddleToken });
+  };
+  document.head.appendChild(s);
+})();
+</script>
 </body>
 </html>
