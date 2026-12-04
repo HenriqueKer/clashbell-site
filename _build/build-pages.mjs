@@ -18,6 +18,8 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i
 const OUT = path.resolve(opt('out', '_site'));
 const DATA = opt('data', `https://wgxqweltpvypxolzoxvr.supabase.co/storage/v1/object/public/clashbell/index.json`);
 const MIN_INDEXABLE = 5;
+// Weekly snapshots written by the daily job (src/weekly.js): <base>/weekly/index.json + <base>/weekly/<YYYY-Www>.json
+const WEEKLY = opt('weekly', DATA.replace(/[^/\\]+$/, 'weekly/'));
 
 // Nice class labels: parsed from the site's own module so there is one source of truth.
 const NICE = JSON.parse(`[${fs.readFileSync(path.join(SITE, 'js/classes.js'), 'utf8').match(/export const NICE = \[([\s\S]*?)\];/)[1].replace(/'/g, '"').replace(/,\s*$/, '')}]`);
@@ -47,6 +49,19 @@ async function loadIndex() {
     return { updated: idx.updated ?? new Date().toISOString().slice(0, 10), days: idx.days ?? 35, items };
 }
 
+async function readJson(base, name) {
+    try {
+        if (/^https?:/.test(base)) { const r = await fetch(base + name, { cache: 'no-store' }); return r.ok ? r.json() : null; }
+        return JSON.parse(fs.readFileSync(path.join(base, name), 'utf8'));
+    } catch { return null; }
+}
+async function loadWeekly() {
+    const list = (await readJson(WEEKLY, 'index.json')) ?? [];
+    const weeks = [];
+    for (const w of list.slice(0, 104)) { const s = await readJson(WEEKLY, `${w.id}.json`); if (s?.complete) weeks.push(s); }
+    return weeks.sort((a, b) => (a.id < b.id ? 1 : -1));
+}
+
 // ---------------------------------------------------------------- templates
 function page({ title, description, canonical, noindex = false, body, jsonld }) {
     return `<!doctype html>
@@ -65,13 +80,13 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 </head><body>
 <header class="nav" id="nav"><div class="wrap">
  <a class="brand" href="/"><img src="/favicon.svg" alt="">Clashbell</a>
- <nav><a href="/#check">Free check</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/#pricing">Pricing</a><a href="/#faq">FAQ</a></nav>
+ <nav><a href="/#check">Free check</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademark-report/">Weekly report</a><a href="/#pricing">Pricing</a></nav>
  <a class="btn sm" href="/#start">Start free trial</a>
 </div></header>
 <main>${body}</main>
 <footer><div class="wrap">
  <div><a class="brand" href="/" style="font-size:16px"><img src="/favicon.svg" alt="" style="width:22px;height:22px">Clashbell</a><div style="margin-top:8px">Trademark watch for small brands. Not a law firm. Data: USPTO.</div></div>
- <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@clashbell.com">Contact</a></div>
+ <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademark-report/">Weekly report</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="mailto:hello@clashbell.com">Contact</a></div>
 </div></footer>
 </body></html>`;
 }
@@ -159,7 +174,7 @@ ${cta(`your ${a.slug === 'agencies-and-attorneys' ? "clients' marks" : 'brand'}`
         title: `${a.title} · Clashbell`,
         description: `${a.lead} 14-day free trial, from $5/month.`.slice(0, 300),
         canonical: `/trademark-watch/${a.slug}/`, body,
-        jsonld: { '@context': 'https://schema.org', '@type': 'Service', name: a.title, provider: { '@type': 'Organization', name: 'Clashbell', url: ORIGIN }, areaServed: 'US', offers: { '@type': 'Offer', price: '9', priceCurrency: 'USD' } },
+        jsonld: { '@context': 'https://schema.org', '@type': 'Service', name: a.title, provider: { '@type': 'Organization', name: 'Clashbell', url: ORIGIN }, areaServed: 'US', offers: { '@type': 'Offer', price: '5', priceCurrency: 'USD' } },
     });
 }
 
@@ -173,6 +188,79 @@ ${crumbs([['/', 'Home'], ['', "Who it's for"]])}
 ${cta()}
 </div></section>`;
     return page({ title: 'Trademark watch for small brands, sellers and creators · Clashbell', description: 'Daily USPTO trademark monitoring for Etsy, Shopify and Amazon sellers, apparel, beauty, food, software brands, creators and agencies. From $5/month.', canonical: '/trademark-watch/', body });
+}
+
+// ---------------------------------------------------------------- weekly report
+const weekUrl = (id) => `/trademark-report/${id.toLowerCase()}/`;
+const range = (s, e) => {
+    const a = new Date(`${s}T00:00:00Z`), b = new Date(`${e}T00:00:00Z`);
+    const m = (x) => x.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+    return `${m(a)} ${a.getUTCDate()}–${m(a) === m(b) ? '' : `${m(b)} `}${b.getUTCDate()}, ${b.getUTCFullYear()}`;
+};
+const pct = (a, b) => (b ? `${a >= b ? '+' : '−'}${Math.abs(Math.round(((a - b) / b) * 100))}%` : '');
+const rowsOf = (sample, published) => sample.filter((x) => x[1] && !OFFENSIVE.test(x[1])).map(([serial, mark, cls, date, owner]) => ({
+    serial, mark, date, published, owner: owner || '', classes: cls ? String(cls).split(',').map(Number).filter((n) => n >= 1 && n <= 45) : [],
+}));
+const addDaysIso = (s, n) => new Date(Date.parse(`${s}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+
+function risingWords(s, prev) {
+    if (!prev) return [];
+    const before = new Map(prev.words);
+    const scale = prev.filed ? s.filed / prev.filed : 1;
+    return s.words.filter(([w, c]) => !OFFENSIVE.test(w) && c >= 6)
+        .map(([w, c]) => [w, c, before.get(w) ?? 0])
+        .filter(([, c, b]) => c >= 2 * Math.max(b * scale, 2))
+        .sort((x, y) => y[1] - y[2] * scale - (x[1] - x[2] * scale))
+        .slice(0, 12);
+}
+
+function weekPage(s, prev, next) {
+    const when = range(s.start, s.end);
+    const busiest = (s.days ?? []).slice().sort((a, b) => b[1] - a[1])[0];
+    const orgs = (s.owners ?? []).filter(([o]) => ORG.test(o) && !OFFENSIVE.test(o)).slice(0, 12);
+    const words = (s.words ?? []).filter(([w]) => !OFFENSIVE.test(w)).slice(0, 30);
+    const rising = risingWords(s, prev);
+    const topClasses = (s.classes ?? []).slice(0, 12);
+    const pubs = rowsOf(s.publishedSample ?? [], true).slice(0, 40);
+    const fresh = rowsOf(s.filedSample ?? [], false).filter((r) => ORG.test(r.owner)).slice(0, 40);
+    const title = `US trademark filings, week of ${when}: ${n0(s.filed)} new applications`;
+    const description = `${n0(s.filed)} new US trademark applications were filed at the USPTO in the week of ${when}${s.published ? ` and ${n0(s.published)} marks were published for opposition` : ''}. Busiest classes, most used words and notable filings.`;
+    const body = `<section class="pg"><div class="wrap">
+${crumbs([['/', 'Home'], ['/trademark-report/', 'Weekly report'], ['', s.id.replace('-W', ' · week ')]])}
+<p class="kicker">Weekly USPTO trademark report · ${esc(s.id.replace('-W', ' week '))}</p>
+<h1 class="serif">US trademark filings: week of ${esc(when)}</h1>
+<p class="lead">${n0(s.filed)} new trademark applications reached the USPTO between ${fmt(s.start)} and ${fmt(s.end)}${s.published ? `, and ${n0(s.published)} marks were published in the Official Gazette, opening their 30-day opposition window` : ''}. Here's what was filed, from the USPTO's own records.</p>
+<div class="stats"><div><b>${n0(s.filed)}</b><span>new applications${prev ? ` (${pct(s.filed, prev.filed)} vs. previous week)` : ''}</span></div>${s.published ? `<div><b>${n0(s.published)}</b><span>published for opposition</span></div>` : `<div><b>${(s.classes ?? []).length}</b><span>of 45 classes received new filings</span></div>`}<div><b>${busiest ? n0(busiest[1]) : '–'}</b><span>${busiest ? `filed on the busiest day, ${new Date(`${busiest[0]}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}` : 'busiest day'}</span></div></div>
+<h2 class="serif">Busiest classes this week</h2>
+<div class="tblwrap"><table class="filings"><thead><tr><th>Class</th><th>New applications</th><th>Share</th><th>Most used words</th></tr></thead><tbody>
+${topClasses.map(([c, n]) => `<tr><td class="mk"><a href="${classUrl(c)}">${c} · ${esc(NICE[c])}</a></td><td>${n0(n)}</td><td>${s.filed ? Math.round((n / s.filed) * 100) : 0}%</td><td>${(s.classWords?.[c] ?? []).filter(([w]) => !OFFENSIVE.test(w)).slice(0, 4).map(([w]) => esc(w)).join(', ')}</td></tr>`).join('\n')}
+</tbody></table></div>
+<p class="note">One application can cover several classes, so shares add up to more than 100%.</p>
+${words.length ? `<h2 class="serif">Most used words in new marks</h2><p class="words">${words.map(([w, c]) => `<span>${esc(w)} <small>${c}</small></span>`).join('')}</p>` : ''}
+${rising.length ? `<h2 class="serif">Rising this week</h2><p class="note">Words that showed up much more often than the week before (adjusted for volume).</p><p class="words">${rising.map(([w, c, b]) => `<span>${esc(w)} <small>${b ? `${b} → ${c}` : `new · ${c}`}</small></span>`).join('')}</p>` : ''}
+${orgs.length ? `<h2 class="serif">Most active applicants</h2><div class="tblwrap"><table class="filings"><thead><tr><th>Applicant</th><th>New applications</th></tr></thead><tbody>${orgs.map(([o, n]) => `<tr><td>${esc(o)}</td><td>${n}</td></tr>`).join('')}</tbody></table></div>` : ''}
+${pubs.length ? `<h2 class="serif">Published for opposition this week</h2><p class="note">Anyone who believes they'd be harmed by one of these marks has 30 days from publication to oppose it (or ask for an extension). For a mark published ${fmt(s.end)}, that's until ${fmt(addDaysIso(s.end, 30))}.</p>${filingsTable(pubs)}` : ''}
+${fresh.length ? `<h2 class="serif">A sample of new applications</h2>${filingsTable(fresh)}` : ''}
+<p class="note">Applicant names are shown for organisations only. Each mark links to its official USPTO record (TSDR). Counts come from the USPTO filings Clashbell reads every day; late-arriving international (Madrid) designations can add a few more after this report.</p>
+${cta()}
+<p class="classlinks">${prev ? `<a href="${weekUrl(prev.id)}">← Week of ${esc(range(prev.start, prev.end))}</a>` : ''}${next ? `<a href="${weekUrl(next.id)}">Week of ${esc(range(next.start, next.end))} →</a>` : ''}<a href="/trademark-report/">All weekly reports</a></p>
+</div></section>`;
+    return page({
+        title, description, canonical: weekUrl(s.id), body,
+        jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: title, datePublished: s.generated ?? s.end, dateModified: s.generated ?? s.end, author: { '@type': 'Organization', name: 'Clashbell', url: ORIGIN }, publisher: { '@type': 'Organization', name: 'Clashbell', url: ORIGIN } },
+    });
+}
+
+function weekHub(weeks) {
+    const body = `<section class="pg"><div class="wrap">
+${crumbs([['/', 'Home'], ['', 'Weekly report']])}
+<p class="kicker">USPTO data · every week</p>
+<h1 class="serif">Weekly US trademark filing report</h1>
+<p class="lead">Every week, how many trademark applications reached the USPTO, which classes were busiest, which words are trending in new marks, and which marks were published for opposition. Generated automatically from the USPTO's own records.</p>
+${weeks.length ? `<div class="hub aud">${weeks.map((w) => `<a href="${weekUrl(w.id)}"><b>Week of ${esc(range(w.start, w.end))}</b><span>${n0(w.filed)} new applications${w.published ? ` · ${n0(w.published)} published for opposition` : ''}</span></a>`).join('')}</div>` : '<p class="empty">The first weekly report is being compiled. Meanwhile, see <a href="/recent-trademark-filings/">the latest filings by class</a>, updated every day.</p>'}
+${cta()}
+</div></section>`;
+    return page({ title: 'Weekly US trademark filing report · Clashbell', description: 'Weekly report on new USPTO trademark applications: totals, busiest classes, trending words and marks published for opposition.', canonical: '/trademark-report/', noindex: !weeks.length, body });
 }
 
 // ---------------------------------------------------------------- build
@@ -206,8 +294,12 @@ for (let n = 1; n <= 45; n++) {
 }
 write('trademark-watch', audienceHub());
 for (const a of AUDIENCES) { write(`trademark-watch/${a.slug}`, audiencePage(a, meta.items, meta)); urls.push([`/trademark-watch/${a.slug}/`, 'weekly', '0.9']); }
+const weeks = await loadWeekly();
+write('trademark-report', weekHub(weeks));
+if (weeks.length) urls.push(['/trademark-report/', 'weekly', '0.8']);
+weeks.forEach((w, i) => { write(weekUrl(w.id).slice(1, -1), weekPage(w, weeks[i + 1], weeks[i - 1])); urls.push([weekUrl(w.id), 'monthly', '0.7']); });
 for (const p of ['terms.html', 'privacy.html', 'refunds.html']) urls.push([`/${p}`, 'yearly', '0.2']);
 
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f, p]) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${meta.updated}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /manage.html\nDisallow: /unsubscribe.html\nSitemap: ${ORIGIN}/sitemap.xml\n`);
-console.log(`built ${OUT}: ${meta.items.length} filings, 45 class pages (${indexable} indexable), ${AUDIENCES.length} audience pages, ${urls.length} URLs in sitemap`);
+console.log(`built ${OUT}: ${meta.items.length} filings, 45 class pages (${indexable} indexable), ${AUDIENCES.length} audience pages, ${weeks.length} weekly reports, ${urls.length} URLs in sitemap`);
