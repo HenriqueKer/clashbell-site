@@ -144,6 +144,135 @@ export function jaroWinkler(a, b) {
     return jaro + l * 0.1 * (1 - jaro);
 }
 
+// ---------- foreign equivalents ----------
+// The USPTO translates words from common modern languages before comparing marks ("doctrine of foreign
+// equivalents"), so LOBO can clash with WOLF. Curated brand words only: forms that are also everyday English
+// words (CHAT, PAIN, SOLE, VENT…) are left out to avoid noise. Columns: English|Spanish|French|Italian|German|Portuguese.
+const LANGS = ['English', 'Spanish', 'French', 'Italian', 'German', 'Portuguese'];
+const EQUIV_TABLE = `wolf|lobo|loup|lupo||lobo
+lion|leon|lion|leone|lowe|leao
+tiger|tigre|tigre|tigre|tiger|tigre
+bear|oso|ours|orso||urso
+eagle|aguila|aigle|aquila|adler|aguia
+fox|zorro|renard|volpe|fuchs|raposa
+horse|caballo|cheval|cavallo|pferd|cavalo
+bull|toro|taureau|toro|stier|touro
+snake|serpiente/culebra|serpent|serpente|schlange|serpente
+owl|buho/lechuza|hibou/chouette|gufo/civetta|eule|coruja
+falcon|halcon|faucon|falco|falke|falcao
+hawk|gavilan|epervier|sparviero|habicht|gaviao
+shark|tiburon|requin|squalo||tubarao
+dragon|dragon|dragon|drago|drache|dragao
+butterfly|mariposa|papillon|farfalla|schmetterling|borboleta
+bee|abeja|abeille||biene|abelha
+cat|gato||gatto|katze|gato
+dog|perro|chien||hund|cachorro
+bird|pajaro|oiseau|uccello|vogel|passaro
+raven/crow|cuervo|corbeau|corvo|rabe/krahe|corvo
+whale|ballena|baleine|balena||baleia
+dolphin|delfin|dauphin|delfino|delphin|golfinho
+turtle|tortuga|tortue|tartaruga|schildkrote|tartaruga
+deer|ciervo/venado|cerf|cervo|hirsch|cervo/veado
+hummingbird|colibri|colibri|colibri|kolibri|colibri
+sun|sol|soleil||sonne|sol
+moon|luna|lune|luna|mond|lua
+star|estrella|etoile|stella||estrela
+sky|cielo|ciel|cielo|himmel|ceu
+ocean/sea|oceano/mar|ocean/mer|oceano|ozean/meer|oceano/mar
+river|rio|riviere/fleuve|fiume|fluss|rio
+mountain|montana|montagne|montagna||montanha
+fire|fuego|feu|fuoco|feuer|fogo
+water|agua|eau|acqua|wasser|agua
+earth|tierra|terre|terra|erde|terra
+wind|viento||vento||vento
+storm|tormenta|tempete/orage|tempesta|sturm|tempestade
+thunder|trueno|tonnerre|tuono|donner|trovao
+lightning|relampago/rayo|eclair|fulmine|blitz|relampago/raio
+light|luz|lumiere|luce|licht|luz
+shadow|sombra||ombra|schatten|sombra
+night|noche|nuit|notte|nacht|noite
+rose|rosa|rose|rosa|rose|rosa
+flower|flor|fleur|fiore|blume|flor
+tree|arbol|arbre|albero|baum|arvore
+forest|bosque/selva|foret|foresta/bosco|wald|floresta
+stone|piedra|pierre|pietra|stein|pedra
+iron|hierro|fer|ferro|eisen|ferro
+silver|plata|argent|argento|silber|prata
+crown|corona|couronne|corona|krone|coroa
+king|rey|roi||konig|rei
+queen|reina|reine|regina|konigin|rainha
+prince|principe|prince|principe|prinz|principe
+angel|angel|ange|angelo|engel|anjo
+heart|corazon|coeur|cuore|herz|coracao
+soul|alma||anima|seele|alma
+dream|sueno|reve|sogno|traum|sonho
+spirit|espiritu|esprit|spirito|geist|espirito
+freedom|libertad|liberte|liberta|freiheit|liberdade
+wild|salvaje|sauvage|selvaggio|wild|selvagem
+sweet|dulce|doux/douce|dolce|suss|doce
+honey|miel|miel|miele|honig|mel
+apple|manzana|pomme|mela|apfel|maca
+lemon|limon|citron|limone|zitrone|limao
+cherry|cereza|cerise|ciliegia|kirsche|cereja
+snow|nieve|neige|neve|schnee|neve
+ice|hielo|glace|ghiaccio|eis|gelo
+rain|lluvia|pluie|pioggia|regen|chuva
+island|isla|ile|isola|insel|ilha
+garden|jardin|jardin|giardino|garten|jardim
+castle|castillo|chateau|castello|schloss/burg|castelo
+bridge|puente|pont|ponte|brucke|ponte
+key|llave|cle|chiave|schlussel|chave
+book|libro|livre|libro|buch|livro
+friend|amigo|ami|amico|freund|amigo
+mother|madre|mere|madre|mutter|mae
+father|padre|pere|padre|vater|pai
+diamond|diamante|diamant|diamante|diamant|diamante
+pearl|perla|perle|perla|perle|perola
+wing|ala|aile|ala|flugel|asa
+arrow|flecha|fleche|freccia|pfeil|flecha
+sword|espada|epee|spada|schwert|espada
+shield|escudo|bouclier|scudo|schild|escudo
+victory|victoria|victoire|vittoria|sieg|vitoria
+joy|alegria|joie|gioia|freude|alegria
+smile|sonrisa|sourire|sorriso|lacheln|sorriso
+north|norte|nord|nord|nord|norte
+summer|verano|ete||sommer|verao
+winter|invierno|hiver|inverno|winter|inverno
+blue|azul|bleu|blu/azzurro|blau|azul
+red|rojo|rouge|rosso||vermelho
+black|negro|noir|nero|schwarz|preto
+white|blanco|blanc|bianco|weiss|branco
+green|verde|vert|verde|grun|verde
+gold|oro||oro|gold|ouro`;
+const EQUIV = new Map();   // form → [{ concept, langs:Set }]
+EQUIV_TABLE.split('\n').forEach((line, concept) => {
+    const meaning = line.split('|')[0].split('/')[0];
+    line.split('|').forEach((cell, li) => {
+        for (const form of cell.split('/').filter((f) => f.length >= 3)) {
+            const list = EQUIV.get(form) ?? [];
+            const e = list.find((x) => x.concept === concept) ?? (list.push({ concept, meaning, langs: new Set() }), list[list.length - 1]);
+            e.langs.add(LANGS[li]);
+            EQUIV.set(form, list);
+        }
+    });
+});
+const langName = (set) => [...set].filter((l) => l !== 'English').join('/') || 'English';
+/** a and b are different words with the same meaning in different common languages (or null). */
+export function translationOf(a, b) {
+    if (a === b) return null;
+    for (const x of EQUIV.get(a) ?? []) {
+        const y = (EQUIV.get(b) ?? []).find((e) => e.concept === x.concept);
+        if (y) return { meaning: x.meaning, langA: langName(x.langs), langB: langName(y.langs), englishA: x.langs.has('English'), englishB: y.langs.has('English') };
+    }
+    return null;
+}
+const translationReason = (w, c, t) => {
+    const W = w.toUpperCase(), C = c.toUpperCase(), M = t.meaning.toUpperCase();
+    if (t.englishA) return `Same meaning: "${C}" is ${t.langB} for "${W}"`;
+    if (t.englishB) return `Same meaning: "${W}" is ${t.langA} for "${C}"`;
+    return `Same meaning: "${C}" (${t.langB}) and "${W}" (${t.langA}) both mean "${M}"`;
+};
+
 // ---------- mark features (precompute once per mark) ----------
 export function features(mark) {
     const core = coreTokens(mark);
@@ -174,35 +303,35 @@ const containsSeq = (hay, needle) => {
  */
 export function markScore(W, C) {
     if (!W.squash || !C.squash) return { score: 0, reason: '' };
-    if (W.squash === C.squash) return { score: 100, reason: 'Identical wording' };
-    let best = 0, reason = '';
-    const hit = (s, r) => { if (s > best) { best = s; reason = r; } };
+    if (W.squash === C.squash) return { score: 100, reason: 'Identical wording', why: { kind: 'identical' } };
+    let best = 0, reason = '', why = null;
+    const hit = (s, r, k) => { if (s > best) { best = s; reason = r; why = typeof k === 'string' ? { kind: k } : k; } };
     const wl = W.squash.length;
 
     // Metaphone alone is coarse for short words (TRINI/DORNO both "TRN"), so confirm with the sound-spelling.
     const soundJw = jaroWinkler(W.sound, C.sound);
     if (W.phon.length >= 2 && W.phon === C.phon) {
-        if (W.sound === C.sound) hit(92, 'Sounds the same');
-        else if (soundJw >= 0.8) hit(84, 'Sounds similar');
+        if (W.sound === C.sound) hit(92, 'Sounds the same', 'sound-same');
+        else if (soundJw >= 0.8) hit(84, 'Sounds similar', 'sound-similar');
     }
 
     const d = levenshtein(W.squash, C.squash);
-    if (wl >= 4 && d === 1) hit(90, 'One letter different');
-    else if (wl >= 7 && d === 2) hit(80, 'Two letters different');
+    if (wl >= 4 && d === 1) hit(90, 'One letter different', 'one-letter');
+    else if (wl >= 7 && d === 2) hit(80, 'Two letters different', 'two-letters');
 
     const weak = !W.distinctive.length;   // watched mark made only of common words
-    if (containsSeq(C.core, W.core)) hit(weak ? 74 : C.core.length - W.core.length <= 1 ? 88 : 84, 'Contains your mark');
-    else if (wl >= 4 && C.squash.includes(W.squash)) hit(weak ? 70 : 82, 'Your mark is embedded in it');
+    if (containsSeq(C.core, W.core)) hit(weak ? 74 : C.core.length - W.core.length <= 1 ? 88 : 84, 'Contains your mark', 'contains');
+    else if (wl >= 4 && C.squash.includes(W.squash)) hit(weak ? 70 : 82, 'Your mark is embedded in it', 'embedded');
     else if (C.squash.length >= 5 && containsSeq(W.core, C.core) && C.core.some((w) => !GENERIC.has(w))) {
-        hit(C.core.length / W.core.length >= 0.5 ? 80 : 72, 'Is part of your mark');
+        hit(C.core.length / W.core.length >= 0.5 ? 80 : 72, 'Is part of your mark', 'part-of');
     }
 
     const jw = jaroWinkler(W.squash, C.squash);
     const lenRatio = Math.min(wl, C.squash.length) / Math.max(wl, C.squash.length);
-    if (wl >= 4 && lenRatio >= 0.7 && jw >= 0.9) hit(Math.round(60 + (jw - 0.9) * 300), 'Very similar spelling');
+    if (wl >= 4 && lenRatio >= 0.7 && jw >= 0.9) hit(Math.round(60 + (jw - 0.9) * 300), 'Very similar spelling', 'spelling');
     if (W.phon.length >= 3 && C.phon.length >= 3) {
         const pj = jaroWinkler(W.phon, C.phon);
-        if (pj >= 0.93 && lenRatio >= 0.7 && soundJw >= 0.8) hit(Math.round(66 + (pj - 0.93) * 200), 'Sounds similar');
+        if (pj >= 0.93 && lenRatio >= 0.7 && soundJw >= 0.8) hit(Math.round(66 + (pj - 0.93) * 200), 'Sounds similar', 'sound-similar');
     }
 
     // Shared distinctive word ("ZEPHYRA" in "ZEPHYRA SKIN LAB")
@@ -210,18 +339,31 @@ export function markScore(W, C) {
         const wp = metaphone(w);
         for (let i = 0; i < C.core.length; i++) {
             const c = C.core[i];
-            if (c === w) hit(W.core.length > 1 ? 78 : 86, `Shares the word "${w.toUpperCase()}"`);
+            if (c === w) hit(W.core.length > 1 ? 78 : 86, `Shares the word "${w.toUpperCase()}"`, { kind: 'shared-word', word: w });
             else if (c.length >= 4 && wp.length >= 3 && C.tokPhon[i] === wp) {
                 // KINETIQ (your whole mark) inside "KINETIC THRASH": same sound, spelled differently.
                 const same = W.core.length === 1 && soundSpelling(c) === soundSpelling(w);
-                hit(same ? 80 : 74, `"${c.toUpperCase()}" sounds like "${w.toUpperCase()}"`);
+                hit(same ? 80 : 74, `"${c.toUpperCase()}" sounds like "${w.toUpperCase()}"`, { kind: 'word-sounds', word: w, other: c });
             }
             else if (w.length >= 4 && c.length >= 4 && levenshtein(w, c) === 1) {
-                hit(w.length >= 5 ? 72 : 68, `"${c.toUpperCase()}" is one letter from "${w.toUpperCase()}"`);
+                hit(w.length >= 5 ? 72 : 68, `"${c.toUpperCase()}" is one letter from "${w.toUpperCase()}"`, { kind: 'word-letter', word: w, other: c });
             }
         }
     }
-    return { score: Math.min(best, 99), reason };
+
+    // Same meaning in another common language (LOBO ↔ WOLF, BLUE WOLF ↔ LOBO AZUL is caught word by word).
+    const pairs = [];
+    for (const w of W.core) for (const c of C.core) { const t = translationOf(w, c); if (t) pairs.push([w, c, t]); }
+    // Common words (colours…) only help a whole-mark translation; they never trigger an alert alone.
+    const strong = pairs.filter(([w]) => !GENERIC.has(w));
+    if (strong.length) {
+        const [w, c, t] = strong[0];
+        const covered = W.core.every((x) => C.core.includes(x) || pairs.some(([pw]) => pw === x));
+        const whole = covered && C.core.length <= W.core.length + 1;
+        // whole mark translated: 84 · one-word mark inside a longer filing: 78 · one word of a longer mark: 72 (high sensitivity)
+        hit(whole ? 84 : W.core.length === 1 ? 78 : 72, translationReason(w, c, t), { kind: 'translation', word: w, other: c, ...t, whole });
+    }
+    return { score: Math.min(best, 99), reason, why };
 }
 
 // ---------- Nice classes ----------
@@ -229,7 +371,7 @@ export function markScore(W, C) {
 const RELATED_GROUPS = [
     [9, 42, 38, 35], [9, 41, 28], [42, 45], [25, 18, 14, 26, 24], [3, 5, 44, 21], [3, 25, 35], [5, 10, 44],
     [29, 30, 31, 32, 33, 43], [30, 35], [16, 41, 35], [36, 35], [8, 11, 20, 21], [7, 12, 37], [19, 37, 6], [1, 2, 4],
-    [39, 35], [40, 1], [13, 28], [22, 23, 24], [27, 20], [15, 41], [17, 19], [34, 35], [45, 41],
+    [39, 35], [40, 1], [13, 28], [22, 23, 24], [27, 20, 24], [15, 41], [17, 19], [34, 35], [45, 41],
 ];
 const RELATED = new Map();
 for (const g of RELATED_GROUPS) for (const a of g) for (const b of g) {
@@ -242,8 +384,9 @@ export const relatedClasses = (c) => [...(RELATED.get(c) ?? [])].sort((a, b) => 
 /** 1 = same class (or watcher didn't pick classes), 0.9 = related class, 0.7 = unrelated. */
 export function classFactor(watchClasses, candClasses) {
     if (!watchClasses?.length || !candClasses?.length) return { factor: 1, relation: 'any' };
-    if (candClasses.some((c) => watchClasses.includes(c))) return { factor: 1, relation: 'same' };
-    if (candClasses.some((c) => watchClasses.some((w) => RELATED.get(w)?.has(c)))) return { factor: 0.9, relation: 'related' };
+    const same = candClasses.find((c) => watchClasses.includes(c));
+    if (same) return { factor: 1, relation: 'same', pair: [same, same] };
+    for (const c of candClasses) for (const w of watchClasses) if (RELATED.get(w)?.has(c)) return { factor: 0.9, relation: 'related', pair: [w, c] };
     return { factor: 0.7, relation: 'other' };
 }
 
@@ -251,11 +394,11 @@ export const SENSITIVITY = { high: 65, normal: 75, low: 85 };
 
 /** Final decision for one watched mark vs one filing. */
 export function assess(watch, cand) {
-    const { score, reason } = markScore(watch.f, cand.f);
+    const { score, reason, why } = markScore(watch.f, cand.f);
     if (!score) return null;
-    const { factor, relation } = classFactor(watch.classes, cand.classes);
+    const { factor, relation, pair } = classFactor(watch.classes, cand.classes);
     const final = Math.round(score * factor);
     const min = SENSITIVITY[watch.sensitivity] ?? SENSITIVITY.normal;
     if (final < min) return null;
-    return { score: final, raw: score, reason, relation, level: final >= 88 ? 'high' : final >= 78 ? 'medium' : 'low' };
+    return { score: final, raw: score, reason, why, relation, pair, level: final >= 88 ? 'high' : final >= 78 ? 'medium' : 'low' };
 }
