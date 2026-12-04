@@ -6,7 +6,7 @@ window.CONFIG = {
   // illustrative data only for local/preview hosts (never on the real domain)
   // Paddle client-side token (public by design; Paddle → Developer tools → Authentication → Client-side tokens).
   // Needed only to open checkouts: Paddle sends payers to https://clashbell.com/?_ptxn=txn_…
-  paddleToken: '',
+  paddleToken: 'live_bb6e8c20a2bfd592ea6d27188fb',
   paddleEnv: 'production',
   demoIndexUrl: /^(file:|http:\/\/localhost|http:\/\/127\.|https:\/\/[a-z0-9-]+\.github\.io)/i.test(location.href) ? 'data/demo-index.json' : null,
 };
