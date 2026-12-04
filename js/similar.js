@@ -211,7 +211,11 @@ export function markScore(W, C) {
         for (let i = 0; i < C.core.length; i++) {
             const c = C.core[i];
             if (c === w) hit(W.core.length > 1 ? 78 : 86, `Shares the word "${w.toUpperCase()}"`);
-            else if (c.length >= 4 && wp.length >= 3 && C.tokPhon[i] === wp) hit(74, `"${c.toUpperCase()}" sounds like "${w.toUpperCase()}"`);
+            else if (c.length >= 4 && wp.length >= 3 && C.tokPhon[i] === wp) {
+                // KINETIQ (your whole mark) inside "KINETIC THRASH": same sound, spelled differently.
+                const same = W.core.length === 1 && soundSpelling(c) === soundSpelling(w);
+                hit(same ? 80 : 74, `"${c.toUpperCase()}" sounds like "${w.toUpperCase()}"`);
+            }
             else if (w.length >= 4 && c.length >= 4 && levenshtein(w, c) === 1) {
                 hit(w.length >= 5 ? 72 : 68, `"${c.toUpperCase()}" is one letter from "${w.toUpperCase()}"`);
             }
