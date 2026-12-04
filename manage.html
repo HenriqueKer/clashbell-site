@@ -12,7 +12,8 @@
  <div class="formcard">
   <h1 class="serif" style="font-size:40px;margin:0 0 6px">Your watch</h1>
   <p class="hint" id="who" style="font-size:14.5px;margin:0 0 20px">Loading…</p>
-  <a class="btn coral" id="pay" href="#" style="display:none;width:100%;margin:0 0 22px">Subscribe</a>
+  <a class="btn coral" id="pay" href="#" style="display:none;width:100%;margin:0 0 10px">Subscribe</a>
+  <button class="btn ghost" id="payYear" type="button" style="display:none;width:100%;margin:0 0 22px">Pay yearly</button>
   <form id="f" hidden>
    <div class="fld"><label for="marks">Marks to watch <span class="hint" id="lim">one per line</span></label><textarea id="marks" rows="4" required></textarea></div>
    <div><span class="lbl">Classes <span class="hint">empty = every class</span></span><div class="classes" id="cls"></div></div>
@@ -20,7 +21,7 @@
     <div class="fld"><label for="sens">Sensitivity</label>
      <select id="sens"><option value="high">High: more alerts, catches distant look-alikes</option><option value="normal">Normal (recommended)</option><option value="low">Low: only very close matches</option></select></div>
     <div class="fld"><label for="plan">Plan</label>
-     <select id="plan"><option value="starter">Starter · $9/mo · 1 mark</option><option value="pro">Pro · $19/mo · 5 marks</option><option value="agency">Agency · $49/mo · 25 marks</option></select></div>
+     <select id="plan"><option value="starter">Starter · $5/mo · 1 mark</option><option value="pro">Pro · $15/mo · 5 marks</option><option value="agency">Agency · $49/mo · 25 marks</option></select></div>
    </div>
    <div class="fld"><label for="own">Your company names <span class="hint">comma-separated. We skip filings by these owners.</span></label><input id="own"></div>
    <button class="btn" type="submit"><span class="spin"></span>Save changes</button>
@@ -37,10 +38,32 @@ const t = new URLSearchParams(location.search).get('t');
 const H = { apikey: CONFIG.anonKey, authorization: `Bearer ${CONFIG.anonKey}`, 'content-type': 'application/json' };
 const rpc = (fn, body) => fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(body) });
 const LIMIT = { starter: 1, pro: 5, agency: 25 };
-const PRICE = { starter: 9, pro: 19, agency: 49 };
+const PRICE = { starter: 5, pro: 15, agency: 49 };
+const YEAR = { starter: 45, pro: 150, agency: 490 };
 const say = (text, ok) => { $('#msg').textContent = text; $('#msg').style.color = ok ? 'var(--green)' : 'var(--red)'; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 $('#unsub').href = `unsubscribe.html?t=${encodeURIComponent(t ?? '')}`;
+// Yearly plans: Paddle.js overlay. custom_data.manage_token lets the daily billing job link the subscription to this watch.
+let paddleReady;
+const loadPaddle = () => paddleReady ??= new Promise((ok, fail) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+  s.onload = () => {
+    if (CONFIG.paddleEnv === 'sandbox') Paddle.Environment.set('sandbox');
+    Paddle.Initialize({ token: CONFIG.paddleToken, eventCallback: (ev) => {
+      if (ev.name === 'checkout.completed') $('#who').textContent = '✓ Payment received. Your yearly plan is activated within 24 hours, and Paddle has e-mailed your receipt.';
+    } });
+    ok();
+  };
+  s.onerror = fail;
+  document.head.appendChild(s);
+});
+async function openYearly(p) {
+  try {
+    await loadPaddle();
+    Paddle.Checkout.open({ items: [{ priceId: CONFIG.yearlyPrices[p.plan], quantity: 1 }], customer: { email: p.email }, customData: { manage_token: t, plan: p.plan } });
+  } catch { $('#who').textContent = "Couldn't open the checkout. Please try again, or reply to any Clashbell e-mail."; }
+}
 (async () => {
   if (!t) { $('#who').textContent = 'Invalid link. Use the "Edit marks" link from any Clashbell e-mail.'; return; }
   try {
@@ -51,6 +74,13 @@ $('#unsub').href = `unsubscribe.html?t=${encodeURIComponent(t ?? '')}`;
     if (p.checkout_url && !['active', 'canceled'].includes(p.status)) {
       const pay = $('#pay'); pay.href = p.checkout_url; pay.style.display = 'flex';
       pay.textContent = `${p.status === 'trial' ? 'Subscribe now' : 'Reactivate'} · $${PRICE[p.plan]}/month`;
+    }
+    if (!['active', 'canceled'].includes(p.status) && CONFIG.paddleToken && CONFIG.yearlyPrices?.[p.plan]) {
+      const yb = $('#payYear');
+      const free = Math.round(12 - YEAR[p.plan] / PRICE[p.plan]);
+      yb.textContent = `Or pay yearly · $${YEAR[p.plan]}/year (${free} months free)`;
+      yb.style.display = 'flex';
+      yb.onclick = () => openYearly(p);
     }
     const first = p.marks[0] ?? {};
     $('#marks').value = p.marks.map((m) => m.mark).join('\n');

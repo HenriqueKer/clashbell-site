@@ -92,7 +92,7 @@ function topWords(rows, k = 12) {
     return [...c.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, k);
 }
 
-const cta = (what = 'your brand') => `<div class="cta-box"><div><h3 class="serif">Don't find out from a takedown notice.</h3><p>Clashbell checks every new USPTO application each business day and e-mails you when one looks or sounds like ${esc(what)}, with the opposition deadline. 14 days free, then from $9/month.</p></div><div class="cta-btns"><a class="btn coral" href="/#check">Run a free check →</a><a class="btn ghost" href="/#start">Start free trial</a></div></div>`;
+const cta = (what = 'your brand') => `<div class="cta-box"><div><h3 class="serif">Don't find out from a takedown notice.</h3><p>Clashbell checks every new USPTO application each business day and e-mails you when one looks or sounds like ${esc(what)}, with the opposition deadline. 14 days free, then from $5/month.</p></div><div class="cta-btns"><a class="btn coral" href="/#check">Run a free check →</a><a class="btn ghost" href="/#start">Start free trial</a></div></div>`;
 
 // ---------------------------------------------------------------- pages
 function classPage(n, rows, meta) {
@@ -142,7 +142,7 @@ function audiencePage(a, items, meta) {
     const recent = items.filter((r) => r.classes.some((c) => set.has(c))).slice(0, 15);
     const body = `<section class="pg"><div class="wrap">
 ${crumbs([['/', 'Home'], ['/trademark-watch/', "Who it's for"], ['', a.name[0].toUpperCase() + a.name.slice(1)]])}
-<p class="kicker">Trademark watch · from $9/month</p>
+<p class="kicker">Trademark watch · from $5/month</p>
 <h1 class="serif">${esc(a.title)}</h1>
 <p class="lead">${esc(a.lead)}</p>
 <div class="cta-row"><a class="btn coral" href="/#check">Run a free check →</a><a class="btn ghost" href="/#start">Start 14-day free trial</a></div>
@@ -157,7 +157,7 @@ ${cta(`your ${a.slug === 'agencies-and-attorneys' ? "clients' marks" : 'brand'}`
 </div></section>`;
     return page({
         title: `${a.title} · Clashbell`,
-        description: `${a.lead} 14-day free trial, from $9/month.`.slice(0, 300),
+        description: `${a.lead} 14-day free trial, from $5/month.`.slice(0, 300),
         canonical: `/trademark-watch/${a.slug}/`, body,
         jsonld: { '@context': 'https://schema.org', '@type': 'Service', name: a.title, provider: { '@type': 'Organization', name: 'Clashbell', url: ORIGIN }, areaServed: 'US', offers: { '@type': 'Offer', price: '9', priceCurrency: 'USD' } },
     });
@@ -172,7 +172,7 @@ ${crumbs([['/', 'Home'], ['', "Who it's for"]])}
 <div class="hub aud">${AUDIENCES.map((a) => `<a href="/trademark-watch/${a.slug}/"><b>${esc(a.title)}</b><span>${esc(a.lead)}</span></a>`).join('')}</div>
 ${cta()}
 </div></section>`;
-    return page({ title: 'Trademark watch for small brands, sellers and creators · Clashbell', description: 'Daily USPTO trademark monitoring for Etsy, Shopify and Amazon sellers, apparel, beauty, food, software brands, creators and agencies. From $9/month.', canonical: '/trademark-watch/', body });
+    return page({ title: 'Trademark watch for small brands, sellers and creators · Clashbell', description: 'Daily USPTO trademark monitoring for Etsy, Shopify and Amazon sellers, apparel, beauty, food, software brands, creators and agencies. From $5/month.', canonical: '/trademark-watch/', body });
 }
 
 // ---------------------------------------------------------------- build

@@ -7,7 +7,7 @@ export const AUDIENCES = [
         points: [
             ['Shop names get copied', 'Successful Etsy shop names and product lines are often filed as trademarks by other sellers. A registered mark can later be used to file IP complaints against similar listings.'],
             ['Most small sellers never see the filing', 'New applications appear quietly in USPTO data. Without a watch, the first sign is usually a takedown notice, long after the 30-day opposition window has closed.'],
-            ['Cheap enough for a one-person shop', 'Clashbell costs $9/month for one name, with no contract. Typical watch services charge hundreds of dollars a year per mark.'],
+            ['Cheap enough for a one-person shop', 'Clashbell costs $5/month (or $45/year) for one name, with no contract, and $15/month for five names.'],
         ],
     },
     {
@@ -57,7 +57,7 @@ export const AUDIENCES = [
         points: [
             ['Class 5 is busy', 'Dietary supplements, vitamins and protein products attract many similar names, often across classes 5, 29, 30 and 32.'],
             ['Marketplaces enforce trademarks', 'A similar registered mark held by someone else can lead to listing complaints and lost sales channels.'],
-            ['From $9/month', 'One name on Starter, five on Pro. 14-day free trial, no card.'],
+            ['From $5/month', 'One name on Starter, five on Pro for $15/month. 14-day free trial, no card.'],
         ],
     },
     {
@@ -97,7 +97,7 @@ export const AUDIENCES = [
         points: [
             ['Show names get filed', 'Podcast and channel names are sometimes filed as trademarks by others, especially once they gain an audience.'],
             ['Merch counts too', 'Watch entertainment (class 41), media (classes 9 and 38) and clothing (class 25) if you sell merch.'],
-            ['Affordable', 'Starter is $9/month for one name. Cancel anytime.'],
+            ['Affordable', 'Starter is $5/month for one name, or $45/year. Cancel anytime.'],
         ],
     },
     {
