@@ -200,3 +200,6 @@ footer a { color: var(--ink2); margin-right: 16px; }
   .watching .bell, .eyebrow .dot { animation: none; }
   .rv { transition-duration: .01s; }
 }
+
+.seo-links { font-size: 13px; color: var(--mut); padding: 0 0 28px; }
+.seo-links a { color: var(--mut); }

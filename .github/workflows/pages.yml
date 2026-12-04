@@ -1,0 +1,24 @@
+name: build-pages
+on:
+  push: { branches: [main] }
+  schedule:
+    - cron: '30 9 * * *'   # after the 07:00 UTC daily watch has refreshed index.json
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node _build/build-pages.mjs --data https://wgxqweltpvypxolzoxvr.supabase.co/storage/v1/object/public/clashbell/index.json --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v4

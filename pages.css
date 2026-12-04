@@ -1,0 +1,45 @@
+/* Generated SEO pages (/recent-trademark-filings/, /trademark-watch/) — extends style.css */
+.pg { padding: 36px 0 64px; }
+.pg h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; margin: 6px 0 14px; letter-spacing: -.5px; }
+.pg h2 { font-size: clamp(26px, 3.4vw, 34px); margin: 40px 0 12px; }
+.pg .lead { font-size: 18px; color: var(--ink2); max-width: 760px; }
+.pg .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 22px 0 8px; }
+.crumbs { font-size: 13px; color: var(--mut); margin-bottom: 18px; }
+.crumbs a { color: var(--mut); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0 8px; }
+.stats div { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
+.stats b { display: block; font: 700 30px/1.1 var(--sans); color: var(--ink); }
+.stats span { font-size: 13px; color: var(--mut); }
+.words { display: flex; flex-wrap: wrap; gap: 8px; }
+.words span { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 14px; }
+.words small { color: var(--mut); font-weight: 500; margin-left: 4px; }
+.note { font-size: 14px; color: var(--mut); max-width: 820px; }
+.note a { color: var(--ink2); }
+.tblwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.filings { width: 100%; border-collapse: collapse; font-size: 14px; }
+.filings th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--mut); padding: 10px 12px; border-bottom: 1px solid var(--line); background: #faf7f1; }
+.filings td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.filings tr:last-child td { border-bottom: 0; }
+.filings .mk a { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: .3px; }
+.filings .mk a:hover { color: var(--coral2); }
+.filings .dt { white-space: nowrap; color: var(--mut); }
+.filings td a { color: var(--ink2); }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eef1f6; color: var(--ink2); white-space: nowrap; }
+.tag.pub { background: #fff1e0; color: #a14d00; }
+.empty { padding: 18px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--r); color: var(--mut); }
+.cta-box { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--ink); color: #fff; border-radius: 20px; padding: 28px 30px; margin: 44px 0 10px; }
+.cta-box h3 { font-size: 30px; margin: 0 0 6px; color: #fff; }
+.cta-box p { margin: 0; color: #c9cde0; max-width: 620px; }
+.cta-box .btn.ghost { color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+.cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 22px; }
+.hub a { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s; }
+.hub a:hover { border-color: var(--coral); transform: translateY(-1px); }
+.hub b { font-size: 15px; } .hub span { grid-column: 1; font-size: 13px; color: var(--mut); } .hub em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-weight: 700; color: var(--coral2); }
+.hub.aud { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.hub.aud a { grid-template-columns: 1fr; } .hub.aud span { font-size: 14px; }
+.classlinks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.classlinks a { color: var(--ink2); }
+.pts { margin-top: 30px; } .pts .card h3 { margin-top: 0; }
+.steps { padding-left: 20px; max-width: 820px; } .steps li { margin: 8px 0; color: var(--ink2); }
+@media (max-width: 720px) { .stats { grid-template-columns: 1fr; } .filings th:nth-child(3), .filings td:nth-child(3) { display: none; } }
