@@ -3,6 +3,7 @@
 //   /recent-trademark-filings/                      hub with counts per Nice class
 //   /recent-trademark-filings/class-<n>-<slug>/      latest filings in one class (noindex when thin)
 //   /trademark-watch/<audience>/                     evergreen landing pages + live filings in their classes
+//   /trademarks-with/<word>/                         recent filings whose mark uses one word (words with >= WORD_MIN filings)
 // plus sitemap.xml and robots.txt. Usage:
 //   node _build/build-pages.mjs --data <file|url> --out _site
 import fs from 'node:fs';
@@ -86,7 +87,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <main>${body}</main>
 <footer><div class="wrap">
  <div><a class="brand" href="/" style="font-size:16px"><img src="/favicon.svg" alt="" style="width:22px;height:22px">Clashbell</a><div style="margin-top:8px">Trademark watch for small brands. Not a law firm. Data: USPTO.</div></div>
- <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademark-report/">Weekly report</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/cancel.html">Cancel subscription</a><a href="/accessibility.html">Accessibility</a><a href="mailto:hello@clashbell.com">Contact</a></div>
+ <div><a href="/trademark-watch/">Who it's for</a><a href="/recent-trademark-filings/">Recent filings</a><a href="/trademarks-with/">Words in new trademarks</a><a href="/trademark-report/">Weekly report</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/cancel.html">Cancel subscription</a><a href="/accessibility.html">Accessibility</a><a href="mailto:hello@clashbell.com">Contact</a></div>
 </div></footer>
 <script src="/js/hit.js" defer></script>
 </body></html>`;
@@ -108,6 +109,22 @@ function topWords(rows, k = 12) {
     return [...c.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, k);
 }
 
+// ---- word pages ("coffee trademark", "planet trademark")
+const WORD_MIN = 8;
+// Words that say nothing about a brand (company forms, filler) get no page of their own.
+const WORD_SKIP = new Set('GROUP COMPANY SOLUTIONS SERVICES SERVICE SYSTEMS PARTNERS CENTER COM EST INC LLC CORP LTD THE AND FOR WITH FROM YOUR OUR ALL ARE NOT BUT THIS THAT'.split(' '));
+const wordSlug = (w) => slugify(w);
+const wordUrl = (w) => `/trademarks-with/${wordSlug(w)}/`;
+const markWords = (mark) => new Set((mark.toUpperCase().match(/[A-Z][A-Z']{2,}/g) ?? []).map((w) => w.replace(/'/g, '')).filter((w) => w.length >= 3 && !STOP.has(w)));
+function wordIndex(items) {
+    const m = new Map();
+    for (const r of items) for (const w of markWords(r.mark)) { if (!m.has(w)) m.set(w, []); m.get(w).push(r); }
+    return new Map([...m].filter(([w, rows]) => rows.length >= WORD_MIN && !WORD_SKIP.has(w) && !OFFENSIVE.test(w) && wordSlug(w))
+        .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])));
+}
+let WORDS = new Map();   // filled in the build section; class pages link the words that have a page
+const wordChip = ([w, c]) => (WORDS.has(w) ? `<a href="${wordUrl(w)}"><span>${esc(w)} <small>${c}</small></span></a>` : `<span>${esc(w)} <small>${c}</small></span>`);
+
 const cta = (what = 'your brand') => `<div class="cta-box"><div><h3 class="serif">Don't find out from a takedown notice.</h3><p>Clashbell checks every new USPTO application each business day and e-mails you when one looks or sounds like ${esc(what)}, with the opposition deadline. 14 days free, then from $5/month.</p></div><div class="cta-btns"><a class="btn coral" href="/#check">Run a free check →</a><a class="btn ghost" href="/#start">Start free trial</a></div></div>`;
 
 // ---------------------------------------------------------------- pages
@@ -125,7 +142,7 @@ ${crumbs([['/', 'Home'], ['/recent-trademark-filings/', 'Recent filings'], ['', 
 <h1 class="serif">Recent trademark filings in Class ${n}: ${esc(label)}</h1>
 <p class="lead">New US trademark applications and Official Gazette publications in class ${n}, from the USPTO's own data. Updated every day, last ${meta.days} days. Last update: ${fmt(meta.updated)}.</p>
 <div class="stats"><div><b>${n0(rows.length)}</b><span>filings &amp; publications in ${meta.days} days</span></div><div><b>${n0(filedWeek)}</b><span>new applications in the last 7 days</span></div><div><b>${n0(pubs)}</b><span>published for opposition</span></div></div>
-${words.length ? `<h2 class="serif">Most common words in new Class ${n} marks</h2><p class="words">${words.map(([w, c]) => `<span>${esc(w)} <small>${c}</small></span>`).join('')}</p><p class="note">If your brand uses one of these words, the space is getting crowded. A watch tells you when a new filing comes close.</p>` : ''}
+${words.length ? `<h2 class="serif">Most common words in new Class ${n} marks</h2><p class="words">${words.map(wordChip).join('')}</p><p class="note">If your brand uses one of these words, the space is getting crowded. A watch tells you when a new filing comes close.</p>` : ''}
 <h2 class="serif">Latest filings</h2>
 ${filingsTable(rows.slice(0, 80), { showClasses: true })}
 <p class="note">Applicant names are shown for organisations only. Each mark links to its official USPTO record (TSDR). Published marks can be opposed within 30 days of publication.</p>
@@ -144,6 +161,7 @@ ${crumbs([['/', 'Home'], ['', 'Recent filings']])}
 <h1 class="serif">Recent US trademark filings by class</h1>
 <p class="lead">${n0(total)} new trademark applications and Official Gazette publications in the last ${meta.days} days, grouped by Nice class. Pick a class to see the latest marks. Last update: ${fmt(meta.updated)}.</p>
 <div class="hub">${rows.map((r) => `<a href="${classUrl(r.n)}"><b>Class ${r.n}</b><span>${esc(r.l)}</span><em>${n0(r.c)}</em></a>`).join('')}</div>
+${WORDS.size ? `<p class="note">Looking for a word rather than a class? See <a href="/trademarks-with/">the words people are trademarking right now</a>.</p>` : ''}
 ${cta()}
 </div></section>`;
     return page({
@@ -151,6 +169,44 @@ ${cta()}
         description: `Browse the latest USPTO trademark applications by Nice class, updated daily: ${n0(total)} filings in the last ${meta.days} days.`,
         canonical: '/recent-trademark-filings/', body,
     });
+}
+
+function wordPage(w, rows, meta) {
+    const W = w[0] + w.slice(1).toLowerCase();
+    const cls = new Map(); for (const r of rows) for (const c of r.classes) cls.set(c, (cls.get(c) ?? 0) + 1);
+    const topCls = [...cls].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const pubs = rows.filter((r) => r.published).length;
+    const others = [...WORDS.keys()].filter((x) => x !== w).slice(0, 40);
+    const title = `${W} trademarks: ${n0(rows.length)} recent US applications using "${w}" · Clashbell`;
+    const description = `New USPTO trademark applications whose mark contains the word ${w}: ${n0(rows.length)} in the last ${meta.days} days, by class, with links to the official records. Updated daily.`;
+    const body = `<section class="pg"><div class="wrap">
+${crumbs([['/', 'Home'], ['/trademarks-with/', 'Words in new trademarks'], ['', w]])}
+<p class="kicker">USPTO data · updated daily</p>
+<h1 class="serif">Recent trademark applications using “${esc(w)}”</h1>
+<p class="lead">${n0(rows.length)} new US trademark applications and publications in the last ${meta.days} days have <b>${esc(w)}</b> in the mark. Last update: ${fmt(meta.updated)}.</p>
+<div class="stats"><div><b>${n0(rows.length)}</b><span>filings &amp; publications in ${meta.days} days</span></div><div><b>${n0(cls.size)}</b><span>different classes</span></div><div><b>${n0(pubs)}</b><span>published for opposition</span></div></div>
+${topCls.length ? `<h2 class="serif">Where “${esc(w)}” is being filed</h2><p class="classlinks">${topCls.map(([c, k]) => `<a href="${classUrl(c)}">Class ${c} · ${esc(NICE[c])} (${k})</a>`).join('')}</p>` : ''}
+<h2 class="serif">Is “${esc(w)}” taken?</h2>
+<p>A common word can appear in many trademarks at once. What usually matters is the whole mark and the goods or services: two marks that share a word can live side by side in unrelated classes, while a close match in the same or a related class is where conflicts tend to happen. This page is information, not legal advice; for a decision about your own brand, talk to a trademark attorney.</p>
+<h2 class="serif">Latest filings with “${esc(w)}”</h2>
+${filingsTable(rows.slice(0, 80))}
+<p class="note">Applicant names are shown for organisations only. Each mark links to its official USPTO record (TSDR). Published marks can be opposed within 30 days of publication.</p>
+${cta(`your ${W} brand`)}
+${others.length ? `<h2 class="serif">Other words in new trademarks</h2><p class="classlinks">${others.map((x) => `<a href="${wordUrl(x)}">${esc(x)}</a>`).join('')}</p>` : ''}
+</div></section>`;
+    return page({ title, description, canonical: wordUrl(w), body });
+}
+
+function wordHub(meta) {
+    const body = `<section class="pg"><div class="wrap">
+${crumbs([['/', 'Home'], ['', 'Words in new trademarks']])}
+<p class="kicker">USPTO data · updated daily</p>
+<h1 class="serif">The words people are trademarking right now</h1>
+<p class="lead">Words that appear in at least ${WORD_MIN} new US trademark applications in the last ${meta.days} days. Pick one to see the marks, their classes and the official records. Last update: ${fmt(meta.updated)}.</p>
+<div class="hub">${[...WORDS].map(([w, rows]) => `<a href="${wordUrl(w)}"><b>${esc(w)}</b><em>${n0(rows.length)}</em></a>`).join('')}</div>
+${cta()}
+</div></section>`;
+    return page({ title: `Words in new US trademark applications · updated ${fmt(meta.updated)}`, description: `The most common words in recent USPTO trademark applications, each with the latest filings and their classes. Updated daily.`, canonical: '/trademarks-with/', noindex: !WORDS.size, body });
 }
 
 function audiencePage(a, items, meta) {
@@ -237,7 +293,7 @@ ${crumbs([['/', 'Home'], ['/trademark-report/', 'Weekly report'], ['', s.id.repl
 ${topClasses.map(([c, n]) => `<tr><td class="mk"><a href="${classUrl(c)}">${c} · ${esc(NICE[c])}</a></td><td>${n0(n)}</td><td>${s.filed ? Math.round((n / s.filed) * 100) : 0}%</td><td>${(s.classWords?.[c] ?? []).filter(([w]) => !OFFENSIVE.test(w)).slice(0, 4).map(([w]) => esc(w)).join(', ')}</td></tr>`).join('\n')}
 </tbody></table></div>
 <p class="note">One application can cover several classes, so shares add up to more than 100%.</p>
-${words.length ? `<h2 class="serif">Most used words in new marks</h2><p class="words">${words.map(([w, c]) => `<span>${esc(w)} <small>${c}</small></span>`).join('')}</p>` : ''}
+${words.length ? `<h2 class="serif">Most used words in new marks</h2><p class="words">${words.map(wordChip).join('')}</p>` : ''}
 ${rising.length ? `<h2 class="serif">Rising this week</h2><p class="note">Words that showed up much more often than the week before (adjusted for volume).</p><p class="words">${rising.map(([w, c, b]) => `<span>${esc(w)} <small>${b ? `${b} → ${c}` : `new · ${c}`}</small></span>`).join('')}</p>` : ''}
 ${orgs.length ? `<h2 class="serif">Most active applicants</h2><div class="tblwrap"><table class="filings"><thead><tr><th>Applicant</th><th>New applications</th></tr></thead><tbody>${orgs.map(([o, n]) => `<tr><td>${esc(o)}</td><td>${n}</td></tr>`).join('')}</tbody></table></div>` : ''}
 ${pubs.length ? `<h2 class="serif">Published for opposition this week</h2><p class="note">Anyone who believes they'd be harmed by one of these marks has 30 days from publication to oppose it (or ask for an extension). For a mark published ${fmt(s.end)}, that's until ${fmt(addDaysIso(s.end, 30))}.</p>${filingsTable(pubs)}` : ''}
@@ -285,6 +341,7 @@ copySite(SITE, OUT);
 const byClass = new Map();
 for (const r of meta.items) for (const c of r.classes) { if (!byClass.has(c)) byClass.set(c, []); byClass.get(c).push(r); }
 
+WORDS = wordIndex(meta.items);
 const urls = [['/', 'daily', '1.0'], ['/trademark-watch/', 'weekly', '0.8'], ['/recent-trademark-filings/', 'daily', '0.8']];
 write('recent-trademark-filings', classHub(byClass, meta, meta.items.length));
 let indexable = 0;
@@ -293,6 +350,9 @@ for (let n = 1; n <= 45; n++) {
     write(`recent-trademark-filings/${classSlug(n)}`, classPage(n, rows, meta));
     if (rows.length >= MIN_INDEXABLE) { urls.push([classUrl(n), 'daily', '0.6']); indexable++; }
 }
+write('trademarks-with', wordHub(meta));
+if (WORDS.size) urls.push(['/trademarks-with/', 'daily', '0.7']);
+for (const [w, rows] of WORDS) { write(`trademarks-with/${wordSlug(w)}`, wordPage(w, rows, meta)); urls.push([wordUrl(w), 'daily', '0.5']); }
 write('trademark-watch', audienceHub());
 for (const a of AUDIENCES) { write(`trademark-watch/${a.slug}`, audiencePage(a, meta.items, meta)); urls.push([`/trademark-watch/${a.slug}/`, 'weekly', '0.9']); }
 const weeks = await loadWeekly();
@@ -303,4 +363,4 @@ for (const p of ['terms.html', 'privacy.html', 'refunds.html']) urls.push([`/${p
 
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f, p]) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${meta.updated}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /manage.html\nDisallow: /unsubscribe.html\nSitemap: ${ORIGIN}/sitemap.xml\n`);
-console.log(`built ${OUT}: ${meta.items.length} filings, 45 class pages (${indexable} indexable), ${AUDIENCES.length} audience pages, ${weeks.length} weekly reports, ${urls.length} URLs in sitemap`);
+console.log(`built ${OUT}: ${meta.items.length} filings, 45 class pages (${indexable} indexable), ${AUDIENCES.length} audience pages, ${WORDS.size} word pages, ${weeks.length} weekly reports, ${urls.length} URLs in sitemap`);
