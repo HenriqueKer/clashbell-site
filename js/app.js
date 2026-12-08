@@ -67,6 +67,7 @@ $('#checkForm').addEventListener('submit', async (e) => {
         hits.sort((x, y) => y.a.score - x.a.score);
         render(mark, cls, hits, idx);
         if (window.plausible) window.plausible('check', { props: { hits: hits.length } });
+        window.cbHit?.('scan:/clashbell.com/check');
     } catch {
         $('#results').innerHTML = '<p class="msg" style="color:var(--red)">The filing index is updating. Please try again in a minute.</p>';
     }
@@ -124,6 +125,7 @@ $('#signup').addEventListener('submit', async (e) => {
         if (!r.ok) throw new Error(await r.text());
         $('#signup').hidden = true; $('#sDone').hidden = false;
         if (window.plausible) window.plausible('signup', { props: { plan } });
+        window.cbHit?.(`scan:/clashbell.com/signup-${plan}`);
     } catch {
         say("Couldn't save. Check your e-mail address and try again.");
     }
